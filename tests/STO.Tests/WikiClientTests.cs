@@ -32,6 +32,9 @@ public class WikiClientTests
         var members = await client.GetCategoryMembersAsync("Space_weapons");
         Assert.Equal(["Phaser", "Beam"], members.Select(m => m.Title));
 
+        var malformed = await client.GetCategoryMembersAsync("not-json");
+        Assert.Empty(malformed);
+
         var empty = await Client(_ => Json("""{"query":{}}""")).GetCategoryMembersAsync("Empty");
         Assert.Empty(empty);
         Assert.True(calls >= 2);
@@ -130,6 +133,7 @@ public class WikiClientTests
         var sync = new WikiSyncService(api, new WikiParserService(), db.Db, NullLogger<WikiSyncService>.Instance);
 
         await sync.SyncAllAsync();
+        db.Db.ChangeTracker.Clear();
         var created = db.Db.Items.Single();
         Assert.Equal(ItemType.SpaceWeapon, created.Type);
         Assert.Equal(ItemRarity.Rare, created.DefaultRarity);
@@ -137,7 +141,9 @@ public class WikiClientTests
         Assert.Equal(TraitType.PersonalGround, db.Db.Traits.Single().Type);
 
         await sync.SyncItemsAsync();
+        db.Db.ChangeTracker.Clear();
         await sync.SyncTraitsAsync();
+        db.Db.ChangeTracker.Clear();
         var updated = db.Db.Items.Single();
         Assert.Contains("Updated wiki description", updated.Description);
         Assert.Equal(ItemRarity.Epic, updated.DefaultRarity);
