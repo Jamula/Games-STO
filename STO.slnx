@@ -7,4 +7,7 @@
     <Project Path="src/STO.Web/STO.Web.csproj" />
     <Project Path="src/STO.Wiki/STO.Wiki.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/STO.Tests/STO.Tests.csproj" />
+  </Folder>
 </Solution>
